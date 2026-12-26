@@ -1,0 +1,4 @@
+\def\mesonsourceroot{@MESON_SOURCE_ROOT@}
+\def\mesonbuildroot{@MESON_BUILD_ROOT@}
+\def\mesonprojectversion{@MESON_PROJECT_VERSION@}
+\setupexternalfigure[cache={.}]
