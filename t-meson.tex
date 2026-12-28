@@ -1,0 +1,23 @@
+%
+% (c) 2014-2022 Wojtek Porczyk <w.porczyk@warszawa.oaza.pl>
+% Licence: GPL-3 or later. No warranty.
+%
+
+\unprotect
+
+% stolen from: Victor Eijkhout “TeX by Topic”, 30.4.2 and hacked
+\newread\instream
+\openin\instream= config
+\ifeof\instream
+    % config.tex does not exist, we're run without meson likely from root dir
+    \def\mesonsourceroot{.}
+\else
+    \closein\instream
+    \input config
+\fi
+
+% conversion=mp does not support SVG patterns, which are used in heraldic
+% tinctures in the
+%\setupexternalfigure[conversion=mp]
+
+\protect

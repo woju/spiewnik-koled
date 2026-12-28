@@ -1,16 +1,16 @@
-%\enablemode[draft]
 \enablemode[attributions]
 \enablemode[indices]
-%\enablemode[preprint]
+\usemodule[meson]
 
 %\showstruts
+%\showboxes
 
 %
 % {{{1 basic setup
 %
 \enableregime[utf]
 \mainlanguage[pl]
-\setupexternalfigures[directory={ilustr}]
+\setupexternalfigures[directory={\mesonsourceroot/images}]
 \tolerance=2000
 
 \enabletrackers[fonts.missing]
@@ -25,7 +25,7 @@
 ]
 
 \setupexport[
-    firstpage={ilustr/narodzenie/166 - The Nativity of Our Lord.gif},
+    firstpage={images/narodzenie/166 - The Nativity of Our Lord.gif},
 ]
 
 \setupbackend[
@@ -45,7 +45,7 @@
 %
 % layout, dimensions {{{1
 %
-\doifmodeelse{preprint}{
+\doifmodeelse{preprint,interactive}{
 \setuppapersize[A5]
 }{
 \setuppapersize[A5][A4,landscape]
@@ -92,6 +92,43 @@
     after={\stopnarrower\vskip 3mm},
     inbetween=,
     align=normal]
+
+\definelayer[ambitus][
+    x=0mm,
+    y=0mm,
+    corner={right,top},
+    width=\paperwidth,
+    height=\paperheight,
+    hoffset=35mm,
+    voffset=7mm,
+]
+
+\startuseMPgraphic{cutoffline}
+    draw ((0,0) -- (148mm,0)) withcolor red;
+\stopuseMPgraphic
+
+\definelayer[cutoff][
+    x=0mm,
+    y=0mm,
+    corner={left,top},
+    width=\paperwidth,
+    height=\paperheight,
+    hoffset=0mm,
+    voffset=75mm,
+    repeat=yes,
+]
+\doifnotmode{ndraft}{
+    \setlayer[cutoff]{\useMPgraphic{cutoffline}}
+}
+
+\setupbackgrounds[page][background=cutoff]
+
+%\def\ambitus#1{\placefigure[right,top,none]{}{\externalfigure[#1]}}
+\def\ambitus#1{%
+    \setlayer[ambitus]{\externalfigure[#1]}%
+    \setupbackgrounds[page][background={ambitus,cutoff}]
+}
+
 
 %
 % {{{1 fonts, styles
@@ -159,14 +196,22 @@
 
 
 
-%\setupfootertexts[\setups{footer}]
-%\setupheadertexts[\setups{headero}][][\setups{headere}][]
-%\setupfootertexts[\setups{footer}]
-\setupfootertexts[\setups{footero}][][\setups{footere}][]
-\setuppagenumbering[location=,alternative=doublesided]
+\setuppagenumbering[location=] %,alternative=doublesided]
+\doifmodeelse{interactive}{
+    \setupfootertexts[\setups{footer}]
+}{
+    \setupfootertexts[\setups{footero}][][\setups{footere}][]
+}
 
-\startsetups[footer]
-\hfill---~\pagenumber~---\hfill
+\startsetups[footer]%
+    \hskip 65mm\relax
+    \goto{%
+        \framed[location=low,foregroundcolor=white,background=color,backgroundcolor=black]{%
+            \hskip 1mm\ssbf ← SPIS TREŚCI\hskip 1mm\relax
+        }%
+    }[toc]%
+    \hfill
+    \bf\pagenumber
 \stopsetups
 
 \startsetups[footero]
@@ -175,14 +220,6 @@
 
 \startsetups[footere]
 \bf\pagenumber\hfill
-\stopsetups
-
-\startsetups[headero]
-\underbar{{\tfx Śpiewnik kolęd, 2015\doifmode{draft}{\hfill\color[red]{PROJEKT}}\hfill}\bf\pagenumber}
-\stopsetups
-
-\startsetups[headere]
-\underbar{{\bf\pagenumber}\tfx\doifmode{draft}{\hfill\color[red]{PROJEKT}}\hfill Śpiewnik kolęd, 2015}
 \stopsetups
 
 
@@ -200,7 +237,7 @@
 
 \startsetups[table:dedication]
 \setupTABLE[frame=off]
-\setupTABLE[c][1][width=40mm]
+\setupTABLE[c][1][width=35mm]
 \setupTABLE[c][2][style={\tfa\em},align={flushleft,lohi}]
 \stopsetups
 
@@ -256,7 +293,11 @@
     number=no,
     page=no,
 ]
-
+\doifmode{interactive}{
+    \setuphead[title][
+        before={\blank[20mm]}
+    ]
+}
 \definehead[booktitle][title]
 
 \definecombinedlist[content][title,section]
@@ -288,13 +329,17 @@
 \setupfooter[state=high]
 \strut
 \startbooktitle[title={Śpiewnik kolęd}]
+\doifmode{interactive}{%
+    \midaligned{%
+        \externalfigure[narodzenie/166 - The Nativity of Our Lord]%
+        [width=0.7\textwidth]}}
 %\placefigure[none]{}{\externalfigure[znak_roku_2014][width=0.6\textwidth]}
 \vfill
 
 \startlines[align=middle]
-\doifmode{draft}{\color[red]{PROJEKT --- NIE DO DRUKU}}
+\doifnotmode{ndraft}{\color[red]{PROJEKT --- NIE DO DRUKU}}
 
-{\sc Boże Narodzenie 2015}
+{\sc Boże Narodzenie 2027}
 \stoplines
 
 \page[yes]
@@ -316,7 +361,7 @@
 \start
 \setups[table:dedication]
 \bTABLE
-\bTR\bTD\eTD\bTD Dla naszych Dziadków,\eTD\eTD
+\bTR\bTD\eTD\bTD Dla naszych Pradziadków,\eTD\eTD
 \bTR\bTD\eTD\bTD Krystyny~i~Edwarda~Józefowiczów\eTD\eTR
 \eTABLE
 \stop
@@ -328,9 +373,37 @@
 
 \setups[table:attributions]
 
-\page[empty]
+\page[yes]
 
-\subject{Spis treści}
+\doifmodeelse{interactive}{
+    \startsubject[title={Instrukcja obsługi}]
+    \blank[small]
+    \startitemize[m][inbetween={\blank[small]}]
+    \item Kliknięcie w~tytuł na spisie treści przenosi do danego utworu.
+    \item Kliknięcie w~czarny przycisk \quotation{SPIS TREŚCI} na dole obok
+    numeru strony wraca do spisu treści.
+    \item Można też, jeśli czytnik PDF ma taką funkcję, wybrać ze spisu treści
+    prezentowanego przez czytnik.
+    \item Z~poniższego QR-kodu można ściągnąć zawsze aktualną wersję Śpiewnika:
+    \stopitemize
+    \externalfigure[qr-spiewnik-koled][align=middle,width=\textwidth,]%
+    \vfill
+}{
+    \setupheader[state=high]
+    \setupfooter[state=high]
+
+    Z~poniższego QR-kodu można ściągnąć zawsze aktualną wersję Śpiewnika:
+    \blank
+
+    \startalignment[middle]
+    \dontleavehmode\externalfigure[qr-spiewnik-koled][height=30mm]%
+    \stopalignment
+}
+
+
+\page[yes]
+
+\startsubject[title={Spis treści},reference=toc]
 \placecontent
 
 \fillersmall
@@ -342,6 +415,7 @@
 %\author{Mioduszewski, ks. Michał, CM}
 \author{Siedlecki, ks. Jan, CM}
 \composer{Studziński, Piotr}
+\ambitus{lilypond/01-Ach_ubogi_żłobie}
 
 \startstanza
 Ach, ubogi żłobie, cóż ja widzę w~Tobie?
@@ -374,6 +448,7 @@ witając Cię w~tej stajence między bydlętami.\stopstanza
 \startsection[title={Anioł pasterzom mówił}] %{{{1
 % http://bibliotekapiosenki.pl/Aniol_pasterzom_mowil
 \author{Kancjonał kórnicki}
+\ambitus{lilypond/02-Anioł_pasterzom_mówił}
 
 \startstanza
 Anioł pasterzom mówił:
@@ -437,6 +512,7 @@ w~Trójcy jedynemu.\stopstanza
 % http://bibliotekapiosenki.pl/A_coz_z_ta_Dziecina
 \author{franciszkanki}
 \author{Mioduszewski, ks. Michał, CM+„Pastorałki i kolędy”}
+\ambitus{lilypond/03-A_cóż_z_tą_Dzieciną}
 
 \startstanza
 A~cóż z~tą Dzieciną będziem czynili,
@@ -479,6 +555,7 @@ lu lu lu lu lu.\stopstanza
 % 16. symfonia anielska
 \author{Żabczyc, Jan}
 \author{Mioduszewski, ks. Michał, CM+„Pastorałki i kolędy”}
+\ambitus{lilypond/04-A_wczora_z_wieczora}
 
 \startstanza
 A~wczora z~wieczora,
@@ -527,6 +604,7 @@ i~w~niebie postawić.\stopstanza
 % http://bibliotekapiosenki.pl/Bog_sie_rodzi_%28koleda%29
 \author{Karpiński, Franciszek}
 \author{Mioduszewski, ks. Michał, CM+„Śpiewnik kościelny”}
+\ambitus{lilypond/05-Bóg_się_rodzi}
 
 \startstanza
 Bóg się rodzi, moc truchleje,
@@ -586,6 +664,12 @@ i~wszystkie wioski z~miastami,\stopstanza
     i~mieszkało między nami.\stoprefrain
 
 \vfill
+
+\startalignment[middle]\dontleavehmode
+\externalfigure[POL_COA_Lubomirski-bw][align=middle,width=0.4\textwidth]%
+\stopalignment
+\vfill
+
 \bTABLE
     \bTR\bTD t.:\eTD\bTD Franciszek~Karpiński (ok.~1790~r.)\eTD\eTR
     \bTR\bTD m.:\eTD\bTD \quote{Śpiewnik kościelny}, ks. Michał Mioduszewski CM (1838~r.)\eTD\eTR
@@ -595,6 +679,7 @@ i~wszystkie wioski z~miastami,\stopstanza
 \startsection[title={Bracia, patrzcie jeno}] %{{{1
 % http://bibliotekapiosenki.pl/Bracia_patrzcie_jeno
 \author{Klonowski, Teofil}
+\ambitus{lilypond/06-Bracia_patrzcie_jeno}
 
 \startstanza
 Bracia, patrzcie jeno, jak niebo goreje!
@@ -629,6 +714,7 @@ w~szopie przy Betlejem, przy Betlejem.\stopstanza
 \author{Mohr, ks. Joseph}
 \author{Maszyński, Piotr}
 \composer{Gruber, Franz Xaver}
+\ambitus{lilypond/07-Cicha_noc}
 
 \startstanza
 Cicha noc, święta noc,
@@ -663,6 +749,7 @@ odkupienie win.\stopstanza
 % http://bibliotekapiosenki.pl/Dlaczego_dzisiaj_wsrod_nocy_dnieje
 \author{Kaszycki, Jan}
 \composer{Markiewicz}
+\ambitus{lilypond/08-Dlaczego_dzisiaj_wśród_nocy_dnieje}
 
 \startstanza
 Dlaczego dzisiaj wśród nocy dnieje
@@ -709,6 +796,7 @@ i~przed Królami tak szybko leci?\stopstanza
 \startsection[title={Do szopy, hej, pasterze}] %{{{1
 % http://bibliotekapiosenki.pl/Do_szopy_hej_pasterze
 \author{Gwoździowski, J. A.}
+\ambitus{lilypond/09-Do_szopy_hej_pasterze}
 
 \startstanza
 Do szopy, hej, pasterze,
@@ -752,6 +840,16 @@ jak słodko On tam śpi.\stopstanza
 
 
 
+% Filler: choinka {{{1
+\page[yes]
+\strut
+\vskip 0pt plus 3fill
+\startalignment[middle]\dontleavehmode
+\externalfigure[rysunki/choinka][align=middle,width=0.75\textwidth]%
+\stopalignment
+\vskip 0pt plus 2fill
+
+
 \startsection[title={Dzisiaj w~Betlejem}] %{{{1
 % http://bibliotekapiosenki.pl/Dzisiaj_w_Betlejem
 \author{Siedlecki, ks. Jan, CM}
@@ -759,6 +857,7 @@ jak słodko On tam śpi.\stopstanza
 \startstanza
 Dzisiaj w~Betlejem, dzisiaj w~Betlejem wesoła nowina,
 że Panna czysta, że Panna czysta porodziła Syna.\stopstanza
+\ambitus{lilypond/10-Dzisiaj_w_Betlejem}
 \startrefrain
     Chrystus się rodzi, nas oswobodzi,
     anieli grają, króle witają,
@@ -808,19 +907,10 @@ Sławimy Ciebie, sławimy Ciebie Jezu niezmierzony.\stopstanza
 \eTABLE
 
 
-% Filler: choinka {{{1
-\page[yes]
-\strut
-\vskip 0pt plus 3fill
-\startalignment[middle]\dontleavehmode
-\externalfigure[rysunki/choinka][align=middle,width=0.75\textwidth,]%
-\stopalignment
-\vskip 0pt plus 2fill
-
-
 \startsection[title={Gdy się Chrystus rodzi}] %{{{1
 % http://bibliotekapiosenki.pl/Gdy_sie_Chrystus_rodzi
 \author{Mioduszewski, ks. Michał, CM+„Pastorałki i kolędy”}
+\ambitus{lilypond/11-Gdy_się_Chrystus_rodzi}
 
 \startstanza
 Gdy się Chrystus rodzi i~na świat przychodzi
@@ -887,6 +977,7 @@ Gloria, gloria, gloria, in excelsis Deo!\stopstanza
 % http://bibliotekapiosenki.pl/Gdy_sliczna_Panna
 \author{karmelitanki}
 \author{Mioduszewski, ks. Michał, CM+„Pastorałki i kolędy”}
+\ambitus{lilypond/12-Gdy_śliczna_Panna}
 
 \startstanza
 Gdy śliczna Panna Syna kołysała
@@ -926,6 +1017,7 @@ cicho powiewiaj, niech śpi Panicz nowy:\stopstanza
 % http://bibliotekapiosenki.pl/Gore_gwiazda_Jezusowi
 \author{karmelitanki}
 \author{Mioduszewski, ks. Michał, CM+„Pastorałki i kolędy”}
+\ambitus{lilypond/13-Gore_gwiazda_Jezusowi}
 
 \startstanza
 Gore gwiazda Jezusowi w~obłoku, w~obłoku,
@@ -975,6 +1067,7 @@ nam wesele i~pociecha stąd miła, stąd miła.\stopstanza
 
 \startsection[title={Gwiazdka na wschodzie}] %{{{1
 \author{Smolarkiewicz, ks. Władysław}
+\ambitus{lilypond/14-Gwiazdka_na_wschodzie}
 
 \startstanza
 Gwiazdka na wschodzie tak jasno lśni
@@ -1014,6 +1107,7 @@ otaczają Jego żłób.\stopstanza
 % http://bibliotekapiosenki.pl/Hej_w_dzien_Narodzenia
 \author{Staniątki}
 \author{Mioduszewski, ks. Michał, CM+„Pastorałki i kolędy”}
+\ambitus{lilypond/15-Hej_w_dzień_Narodzenia}
 
 \startstanza
 Hej, w~dzień narodzenia Syna Jedynego
@@ -1046,6 +1140,7 @@ witając Dzieciątko, małe pacholątko.\stopstanza
 \startsection[title={Jezusa narodzonego}] %{{{1
 \author{Keller, Szymon}
 \composer{Walczyński, ks. Franciszek}
+\ambitus{lilypond/16-Jezusa_narodzonego}
 
 \startstanza
 Jezusa narodzonego wszyscy witajmy,
@@ -1091,6 +1186,7 @@ przyjmij serca, dusze nasze za swe ofiary.\stopstanza
 \author{karmelitanki}
 \author{Staniątki}
 \author{Mioduszewski, ks. Michał, CM+„Pastorałki i kolędy”}
+\ambitus{lilypond/17-Jezus_malusieńki}
 
 \startstanza
 Jezus malusieńki leży wśród stajenki,
@@ -1132,10 +1228,21 @@ to Dzieciątko ubożuchne ludziom ogłaszajmy.\stopstanza
 \eTABLE
 
 
+% Filler: świeczka {{{1
+\page[yes]
+\strut
+\vskip 0pt plus 2fill%
+\hskip 0pt plus 3fill%
+\externalfigure[rysunki/świeczka][width=0.5\textwidth]%
+\hskip 0pt plus 2fill\strut%
+\vskip 0pt plus 1fill%
+
+
 \startsection[title={Lulajże, Jezuniu}] %{{{1
 % http://bibliotekapiosenki.pl/Lulajze_Jezuniu_%28koleda%29
 \author{Staniątki}
 \author{Mioduszewski, ks. Michał, CM+„Pastorałki i kolędy”}
+\ambitus{lilypond/18-Lulajże_Jezuniu}
 
 \startstanza
 Lulajże, Jezuniu, moja perełko,
@@ -1164,20 +1271,11 @@ lulajże, wdzięczniuchny świata kwiateczku.\stopstanza
 \eTABLE
 
 
-% Filler: świeczka {{{1
-\page[yes]
-\strut
-\vskip 0pt plus 2fill%
-\hskip 0pt plus 3fill%
-\externalfigure[rysunki/świeczka][width=0.5\textwidth]%
-\hskip 0pt plus 2fill\strut%
-\vskip 0pt plus 1fill%
-
-
 \startsection[title={Mędrcy świata}] %{{{1
 % http://bibliotekapiosenki.pl/Medrcy_swiata
 \author{Bortkiewicz, Stefan}
 \composer{Odelgiewicz, ks.~Zygmunt}
+\ambitus{lilypond/19-Mędrcy_świata}
 
 \startstanza
 Mędrcy świata, monarchowie,
@@ -1234,6 +1332,7 @@ od nas przyjm w~ofierze.\stopstanza
 \author{Lenartowicz, Teofil}
 \composer{Wrzeciono, Jakub}
 \composer{Gall, Jan Karol}
+\ambitus{lilypond/20-Mizerna_cicha}
 
 \startstanza
 Mizerna, cicha, stajenka licha,
@@ -1290,6 +1389,7 @@ zstępuje Pan nad pany.\stopstanza
 \startsection[title={Nowy Rok bieży}] %{{{1
 % http://bibliotekapiosenki.pl/Nowy_rok_biezy
 \author{Szlichtyn, Jan}
+\ambitus{lilypond/21-Nowy_Rok_bieży}
 
 \startstanza
 Nowy rok bieży, w~jasełkach leży,
@@ -1344,10 +1444,20 @@ Dzieciątku.\stopstanza
 \eTABLE
 
 
+% Filler: gwiazdka {{{1
+\page[yes]\strut
+\vskip 0pt plus 3fill
+\startalignment[middle]\dontleavehmode
+\externalfigure[rysunki/gwiazdka][align=middle,width=0.75\textwidth]%
+\stopalignment
+\vskip 0pt plus 2fill
+
+ 
 \startsection[title={O,~gwiazdo betlejemska}] %{{{1
 \author{Odelgiewicz, ks.~Zygmunt}
 \author{Orszulik, Antoni}
 \author{Siedlecki, ks. Jan, CM}
+\ambitus{lilypond/22-O_gwiazdo_betlejemska}
 
 \startstanza
 O,~gwiazdo Betlejemska, zaświeć na niebie mym.
@@ -1375,19 +1485,11 @@ gdyś stajnią nie pogardził, nie gardź i~sercem mym.\stopstanza
 \eTABLE
 
 
-% Filler: gwiazdka {{{1
-\page[yes]\strut
-\vskip 0pt plus 3fill
-\startalignment[middle]\dontleavehmode
-\externalfigure[rysunki/gwiazdka][align=middle,width=0.75\textwidth,]%
-\stopalignment
-\vskip 0pt plus 2fill
-
- 
 \startsection[title={Pasterze mili, coście widzieli}] %{{{1
 % http://bibliotekapiosenki.pl/Pasterze_mili
 \author{Szlichtyn, Jan}
 \author{Staniątki}
+\ambitus{lilypond/23-Pasterze_mili_coście_widzieli}
 
 \startstanza
 Pasterze mili, coście widzieli?
@@ -1453,6 +1555,7 @@ czołem Mu bili.\stopstanza
 \author{Mioduszewski, ks. Michał, CM+„Śpiewnik kościelny”}
 \author{Siedlecki, ks. Jan, CM}
 \author{Kraków}
+\ambitus{lilypond/24-Pójdźmy_wszyscy_do_stajenki}
 
 \startstanza
 Pójdźmy wszyscy do stajenki,
@@ -1510,6 +1613,7 @@ zapewniło nam zbawienie.\stopstanza
 % http://bibliotekapiosenki.pl/Pojdzmy_wszyscy_do_stajenki
 \author{Żabczyc, Jan}
 \author{Mioduszewski, ks. Michał, CM+„Pastorałki i kolędy”}
+\ambitus{lilypond/25-Przybieżeli_do_Betlejem}
 
 \startstanza
 Przybieżeli do Betlejem pasterze,
@@ -1570,10 +1674,20 @@ i~z~całego serca wszyscy kochamy.\stopstanza
 \eTABLE
 
 
+% Filler: dzwonek {{{1
+\page[yes]\strut
+\vskip 0pt plus 3fill
+\startalignment[middle]\dontleavehmode
+\externalfigure[rysunki/dzwonek][align=middle,width=0.75\textwidth]%
+\stopalignment
+\vskip 0pt plus 2fill
+
+
 \startsection[title={Triumfy Króla niebieskiego}] %{{{1
 % http://bibliotekapiosenki.pl/Triumfy_Krola_Niebieskiego
 \author{Staniątki}
 \author{Siedlecki, ks. Jan, CM}
+\ambitus{lilypond/26-Triumfy_Króla_niebieskiego}
 
 \startstanza
 Triumfy Króla niebieskiego
@@ -1617,20 +1731,12 @@ Dzieciątka, Dzieciątka, Dzieciątka.\stopstanza
 \eTABLE
 
 
-% Filler: dzwonek {{{1
-\page[yes]\strut
-\vskip 0pt plus 3fill
-\startalignment[middle]\dontleavehmode
-\externalfigure[rysunki/dzwonek][align=middle,width=0.75\textwidth,]%
-\stopalignment
-\vskip 0pt plus 2fill
-
-
 \startsection[title={W~dzień Bożego Narodzenia}] %{{{1
 % http://bibliotekapiosenki.pl/W_dzien_Bozego_Narodzenia_%28koleda%29
 \author{Staniątki}
 \author{Szlichtyn, Jan}
 \composer{Szumlański, Feliks}
+\ambitus{lilypond/27-W_dzień_Bożego_Narodzenia}
 
 \startstanza
 W~dzień Bożego Narodzenia
@@ -1697,6 +1803,7 @@ oglądajcie.\stopstanza
 % http://bibliotekapiosenki.pl/Wesola_nowine
 \author{Siedlecki, ks. Jan, CM}
 \composer{Wygrzewalski, Józef}
+\ambitus{lilypond/28-Wesołą_nowinę}
 
 \startstanza
 Wesołą nowinę, bracia, słuchajcie,
@@ -1751,6 +1858,7 @@ Tam idźcie, znajdziecie Syna Bożego!\stopstanza
 
 \startsection[title={Wśród nocnej ciszy}] %{{{1
 % http://bibliotekapiosenki.pl/Wsrod_nocnej_ciszy_%28koleda%29
+\ambitus{lilypond/29-Wśród_nocnej_ciszy}
 
 \startstanza
 Wśród nocnej ciszy głos się rozchodzi:
@@ -1791,6 +1899,7 @@ wierząc, żeś jest pod osłoną chleba i~wina.\stopstanza
 \startsection[title={W~żłobie leży}] %{{{1
 \author{Staniątki}
 % http://bibliotekapiosenki.pl/W_zlobie_lezy
+\ambitus{lilypond/30-W_żłobie_leży}
 
 \startstanza
 W~żłobie leży, któż pobieży
@@ -1848,6 +1957,7 @@ przeze Mnie był zbawiony.\stopstanza
 \startsection[title={Z~narodzenia Pana}] %{{{1
 % http://bibliotekapiosenki.pl/Z_narodzenia_Pana
 \author{Mioduszewski, ks. Michał, CM+„Śpiewnik kościelny”}
+\ambitus{lilypond/31-Z_narodzenia_Pana}
 
 \startstanza
 Z~narodzenia Pana dzień dziś wesoły,
@@ -1908,6 +2018,7 @@ tylko Go z~całego serca miłujmy.\stopstanza
 % http://bibliotekapiosenki.pl/A_czemuz_moj_Jezus_tak_ubogo_lezy
 \author{Mioduszewski, ks. Michał, CM+„Śpiewnik kościelny”}
 \author{Niemcy}
+\ambitus{lilypond/32-A_czemuż_mój_Jezus}
 
 \startstanza
 A~czemuż mój Jezus tak ubogo leży?
@@ -1937,10 +2048,21 @@ bydlęta Mu służą, jak Bogu posłużą.\stopstanza
 \eTABLE
 
 
+% Filler: bombka {{{1
+\page[yes]\strut
+\vskip 0pt plus 3fill
+\startalignment[middle]\dontleavehmode
+\externalfigure[rysunki/bombka][align=middle,width=0.6\textwidth]%
+
+\stopalignment
+\vskip 0pt plus 2fill
+
+
 \startsection[title={Ach, witajże, pożądana}] %{{{1
 % http://bibliotekapiosenki.pl/Ach_witajze_pozadana
 \author{Mioduszewski, ks. Michał, CM+„Śpiewnik kościelny”}
 \author{Siedlecki, ks. Jan, CM}
+\ambitus{lilypond/33-Ach_witajże_pożądana}
 
 \startstanza
 Ach, witajże, pożądana perło droga z~nieba,
@@ -1987,8 +2109,155 @@ teraz i~bez końca w~wieczności.\stopstanza
 \eTABLE
 
 
+\startsection[title={Dnia jednego o~północy}] %{{{1
+% http://bibliotekapiosenki.pl/...
+% https://giszowiec.org/spiewnik/koledy/1095-dnia-jednego-o-polnocy
+% https://www.trebunie.pl/teksty_08.htm
+\ambitus{lilypond/34-Dnia_jednego_o_północy}
+
+\startstanza
+Dnia jednego o~północy,
+gdym zasnął w~wielkiej niemocy,
+nie wiem, czy na jawie, czy mi się śniło,
+że wedle mej budy słońce świeciło.\stopstanza
+
+\startstanza
+Sam się czym prędzej porwałem
+i~na drugich zawołałem;
+na Kubę, na Maćka i~na Kaźmierza,
+by wstali czym prędzej mówić pacierza.\stopstanza
+
+\startstanza
+Nie zaraz się podźwignęli,
+bo byli twardo zasnęli;
+alem ich po trochu wziął za czuprynę,
+by wstali, bieżeli witać Dziecinę.\stopstanza
+
+\startstanza
+Kaźmierz wprawdzie wszystko słyszał,
+Bo na słomie w~budzie dyszał,
+Ale nam od strachu nie chciał powiedzieć,
+Na Maćka wskazywał: „Ten musi wiedzieć!”\stopstanza
+
+\startstanza
+„Mój Macieju, ty nam powiesz,
+Albowiem ty sam wszystko wiesz!”
+„Widziałem, widziałem śliczne widzenie,
+Słyszałem, słyszałem anielskie pienie,\stopstanza
+
+\startstanza
+Bo mi sam anioł powiedział,
+Gdym na polu w~budzie siedział:
+„Nie bój się, nie bój się, Maćku-pastuszku!
+Jestem ja, jestem ja u~Boga służką.\stopstanza
+
+\startstanza
+Zwiastuję wesołe lata,
+Że się nam Zbawiciel świata
+Narodził, narodził w~Betlejem mieście,
+Idźcież Go przywitać, czem prędzej bieżcie!\stopstanza
+
+\startstanza
+Niech weźmie Szymek fujarę,
+A~Maciek gołąbków parę,
+A~Józef będzie stał u~drzwi z~obuszkiem,
+Bo się tam nie zmieści z~swym wielkim brzuszkiem!”\stopstanza
+
+\startstanza
+Porwawszy się, biegli drogą,
+gdzie widzieli jasność srogą:
+w~Betlejem miasteczku, gdzie Dziecię było,
+które się dla wszystkich na świat zjawiło.\stopstanza
+
+\startstanza
+Wbiegliśmy zaraz do szopy,
+uściskaliśmy Mu stopy;
+jam dobył fujary, a~Kuba rogu,
+graliśmy wesoło na chwałę Bogu.\stopstanza
+
+\startstanza
+Pójdźmyż i~my tam ostatni,
+Czeka nas tam bal dostatni
+Pastuszków ochota, królewskie dary
+które z~rąk Jezusa będziemy brali.\stopstanza
+
+\vfill
+\bTABLE
+    \bTR\bTD t.i~m.:\eTD\bTD tradycyjne\eTD\eTR
+\eTABLE
+
+
+\startsection[title={Jezu, śliczny kwiecie}] %{{{1
+% https://commons.wikimedia.org/w/index.php?title=File:%C5%9Apiewnik_ko%C5%9Bcielny_czyli_pie%C5%9Bni_nabo%C5%BCne_z_melodyjami_w_ko%C5%9Bciele_katolickim_u%C5%BCywane_(Mioduszewski).djvu&page=440
+\author{Mioduszewski, ks. Michał, CM+„Śpiewnik kościelny”}
+\ambitus{lilypond/35-Jezu_śliczny_kwiecie}
+
+\startstanza
+Jezu, śliczny kwiecie, zjawiony na świecie:\stopstanza\startrefrain
+A~czemuż się w~zimie rodzisz,
+Ciężki mróz na się przywodzisz.
+\startnarrower Nie na ciepłem lecie?\stopnarrower\stoprefrain
+
+\startstanza
+Jezu niepojęty, czemu nie z~panięty.\stopstanza\startrefrain
+Nie w~pałacuś jest złożony,
+W~lichej szopie narodzony
+\startnarrower I~między bydlęty.\stopnarrower\stoprefrain
+
+\startstanza
+Niewinny Baranku, drżysz na gołem sianku:\stopstanza\startrefrain
+Czem nie w~złotej kolebeczce,
+Nie na miękkiej poduszeczce.
+\startnarrower Niewinny Baranku.\stopnarrower\stoprefrain
+
+\startstanza
+Osiołeczek z~wołem stoją przed nim społem:\stopstanza\startrefrain
+Zagrzewają swego Pana,
+Upadają na kolana,
+\startnarrower Nizko biją czołem.\stopnarrower\stoprefrain
+
+\startstanza
+Anioł z~nieba budzi, najprzód prostych ludzi:\stopstanza\startrefrain
+Pastuszkowie prędzej wstajcie,
+W~szopie Pana przywitajcie,
+\startnarrower Co się dla was trudzi.\stopnarrower\stoprefrain
+
+\startstanza
+Pastuszkowie mali, prędko się zebrali,\stopstanza\startrefrain
+To z~muzyką, to z~pieśniami,
+To z~różnemi ofiarami,
+\startnarrower Panu cześć dawali.\stopnarrower\stoprefrain
+
+\startstanza
+Gwiazda asystuje i~w~drodze przoduje,\stopstanza\startrefrain
+Dokąd wschodu Monarchowie,
+Jechać mają trzej Królowie,
+\startnarrower Szopę pokazuje.\stopnarrower\stoprefrain
+
+\page[yes]
+\startstanza
+O~dobroci morze, niepojęty Boże!\stopstanza\startrefrain
+Któż Ci godnie za te dary,
+Co sypiesz na nas bez miary,
+\startnarrower Wydziękować może.\stopnarrower\stoprefrain
+
+\startstanza
+O~Jezu kochany, nam z~nieba zesłany,\stopstanza\startrefrain
+Przez Twe święte narodzenie,
+Daj szczęśliwe powodzenie.
+\startnarrower Żywot pożądany.\stopnarrower\stoprefrain
+
+\fillersmall
+
+\bTABLE
+    \bTR\bTD t.~i~m.:\eTD\bTD \quote{Dodatek do Śpiewnika kościelnego},\eTD\eTR
+    \bTR\bTD\eTD\bTD ks. Michał Mioduszewski CM (1842~r.)\eTD\eTR
+\eTABLE
+
+
 \startsection[title={Nad Betlejem w~ciemną noc}] %{{{1
 \author{Francja}
+\ambitus{lilypond/36-Nad_Betlejem_w_ciemną_noc}
 
 \startstanza
 Nad Betlejem w~ciemną noc
@@ -2028,8 +2297,10 @@ Gloria in excelsis Deo!\stopstanza
 
 \startsection[title={Nie było miejsca dla Ciebie}] %{{{1
 % http://bibliotekapiosenki.pl/Nie_bylo_miejsca_dla_ciebie
+% https://archive.org/details/kpbc.umk.pl.Magazyn_311_08_HD_011_216434/page/n202/mode/1up str.
 \author{Jeż, o. Mateusz, SJ}
 \composer{Łaś, o. Józef, SJ}
+\ambitus{lilypond/37-Nie_było_miejsca_dla_Ciebie}
 
 \startstanza
 Nie było miejsca dla Ciebie
@@ -2071,14 +2342,119 @@ w~niejednej człowieczej duszy.\stopstanza
 \bTABLE
     \bTR\bTD t.:\eTD\bTD o. Mateusz Jeż SJ (1932~r.)\eTD\eTR
     \bTR\bTD m.:\eTD\bTD o. Józef Łaś SJ; „Największa kantyczka z~nutami \eTD\eTR
-    \bTR\bTD\eTD\bTD na 2-3 głosy”, Józef Albin Gwoździkowski (1938~r.)\eTD\eTR
+    \bTR\bTD\eTD\bTD na 2-3 głosy”, Józef Albin Gwoździowski (1938~r.)\eTD\eTR
 \eTABLE
 
+
+\startsection[title={Oj, maluśki, maluśki}] %{{{1
+% https://bibliotekapiosenki.pl/utwory/Oj_maluski_maluski/tekst
+% https://giszowiec.org/spiewnik/koledy/891-oj-maluski
+% https://www.trebunie.pl/teksty_08.htm
+%\author{}
+\ambitus{lilypond/38-Oj_maluśki_maluśki}
+
+\startstanza
+Oj, maluśki, maluśki, maluśki
+jako rękawicka
+albo-li tez jakoby, jakoby
+kawałecek smycka.\stopstanza
+
+\startstanza
+Cy nie lepiej Tobie by, Tobie by
+siedzieć było w~niebie,
+wsak Twój Tatuś kochany, kochany
+nie wyganiał Ciebie.\stopstanza
+
+\startstanza
+Tam wciornaska wygoda, wygoda,
+a~tu bieda wsędzie,
+ta Ci teraz dokuca, dokuca,
+ta i~potem będzie.\stopstanza
+
+\startstanza
+Tam Ty miałeś pościółkę, pościółkę
+i~miętkie piernatki,
+tu na to Twej nie stanie, nie stanie
+ubozuchnej Matki.\stopstanza
+
+\startstanza
+Tam kukiołki jadałeś, jadałeś
+z~carnuską i~miodem,
+tu się tylko zasilać, zasilać
+musis samym głodem.\stopstanza
+
+\startstanza
+Tam pijałeś ceć jakie, ceć jakie
+słodkie małmazyje,
+Tu się Twoja gębusia, gębusia
+łez gorskich napije.\stopstanza
+
+\startstanza
+Tam Ci zawsze słuzyły, słuzyły
+prześlicne janioły,
+a~tu lezys sam jeden, sam jeden
+jako palec goły.\stopstanza
+
+\startstanza
+Hej, co się więc takiego, takiego
+Tobie, Panie, stało,
+zeć się na ten kiepski świat, kiepski świat
+przychodzić zachciało.\stopstanza
+
+\fillersmall
+\bTABLE
+    \bTR\bTD t.~i~m.:\eTD\bTD góralska (XVIII~w.)\eTD\eTR
+\eTABLE
+
+
+\startsection[title={Pastorałka od serca do ucha}] %{{{1
+% https://www.youtube.com/watch?v=wKAavHP12eY
+\author{Zajączkowska, Anna}
+\author{Muzyk, Ewa}
+\composer{Bachonko, Ireneusz}
+\author{Rokiczanka}
+\ambitus{lilypond/39-Pastorałka_od_serca_do_ucha}
+
+\startstanza
+Zaśpiewajmy pastorałkę od serca do ucha
+Gdy za oknem biała śniegu poducha, poducha.
+Już Pan Jezus w~żłobie leży,
+Na wyścigi każdy bieży
+Zobaczyć Malucha, Malucha.\stopstanza
+
+\startstanza
+Powitajmy maleńkiego Jezusa z~radością,
+A~Maryję, matkę Jego, z~godnością, godnością.
+Niech mu wszystkie dzwony grają,
+Aniołowie zaśpiewają
+Wesołą nowinę, nowinę.\stopstanza
+
+\startstanza
+Dzieciąteczko tam na sianie cicho śpi, cicho śpi,
+A~Maryi z oczu płyną szczęścia łzy, szczęścia łzy.
+\quote{Okruszyno moja miła,
+W~bólu Ciebie porodziłam,
+Witaj mi, witaj mi, witaj mi}.\stopstanza
+
+\startstanza
+My zagrajmy żwawą nutę na flecie, na flecie,
+I~uczcijmy jak najlepiej to Dziecię, to Dziecię.
+Świeci gwiazda migotliwie,
+Narodził się Bóg prawdziwie
+Na świecie, na świecie, na świecie.\stopstanza
+
+\vfill
+\bTABLE
+    \bTR\bTD\eTD\bTD z~repertuaru zespołu \quote{Rokiczanka}\eTD\eTR
+    \bTR\bTD t.:\eTD\bTD Anna Zajączkowska, Ewa Muzyk\eTD\eTR
+    \bTR\bTD m.:\eTD\bTD Ireneusz Bachonko\eTD\eTR
+\eTABLE
 
 \startsection[title={Północ już była}] %{{{1
 % http://bibliotekapiosenki.pl/Polnoc_juz_byla
 \author{karmelitanki}
 \author{Szlichtyn, Jan}
+\ambitus{lilypond/40-Północ_już_była}
 
 \startstanza
 Północ już była, gdy się zjawiła
@@ -2122,11 +2498,10 @@ Skoczno Mu zagrajcie, głosy zaśpiewajcie zgodnemi.\stopstanza
     \bTR\bTD m.:\eTD\bTD autor nieznany\eTD\eTR
 \eTABLE
 
-
-
 \startsection[title={Przystąpmy do szopy}] %{{{1
 % http://bibliotekapiosenki.pl/Przystapmy_do_szopy
 \author{Flasza, Tomasz}
+\ambitus{lilypond/41-Przystąpmy_do_szopy}
 
 \startstanza
 Przystąpmy do szopy,
@@ -2164,6 +2539,7 @@ daj duszy zbawienie!\stopstanza
 
 \startsection[title={Szczęśliwa kolebko}] %{{{1
 \author{Mioduszewski, ks. Michał, CM+„Śpiewnik kościelny”}
+\ambitus{lilypond/42-Szczęśliwa_kolebko}
 
 \startstanza
 Szczęśliwa kolebko, szczęśliwy żłobie,
@@ -2201,9 +2577,46 @@ Jezus mój i~bezpiecznie.\stopstanza
 \eTABLE
 
 
+\startsection[title={Świeć, gwiazdeczko}] %{{{1
+% http://bibliotekapiosenki.pl/...
+% https://giszowiec.org/spiewnik/koledy/908-swiec-gwiazdeczko-swiec
+\author{Friedrich, Robert}
+\composer{Friedrich, Robert}
+\ambitus{lilypond/43-Świeć_gwiazdeczko}
+
+\startstanza
+Zaprowadź mnie prosto do Betlejem,
+Zaprowadź mnie, gdzie Bóg narodził się,
+Zaprowadź mnie, nie mogę spóźnić się,
+Nie mogę spóźnić się!\stopstanza
+
+\startstanza\startnarrower
+Świeć, gwiazdeczko, mała świeć,
+do Jezusa prowadź mnie.\stopnarrower\stopstanza\unskip
+
+\startstanza
+Narodził się, Bóg stąpił na Ziemię,
+Narodził się, by uratować mnie,
+Narodził się i~nie zostawił mnie,
+I~nie zostawił mnie!\stopstanza
+
+\startstanza
+Czekaja tam Józef i~Maryja,
+Śpiewają nam, śpiewają gloria.
+To gloria, święta historia,
+Święta historia.\stopstanza
+
+\vfill
+\bTABLE
+    \bTR\bTD\eTD\bTD z~płyty \quote{Kolędy} (2009) zespołu \quote{Arka Noego}\eTD\eTR
+    \bTR\bTD t.~i~m.:\eTD\bTD Robert Friedrich\eTD\eTR
+\eTABLE
+
+
 \startsection[title={Święta Panienka Syna usypiała}] %{{{1
 \author{Jarewicz, Hanna}
 \composer{Maklakiewicz, Jan}
+\ambitus{lilypond/44-Święta_Panienka_Syna_usypiała}
 
 \startstanza
 Święta Panienka Syna usypiała,
@@ -2222,6 +2635,35 @@ luli, luli, mój Ty Jedynaczku.\stopstanza
     \bTR\bTD t.:\eTD\bTD Hanna Jarwicz\eTD\eTR
     \bTR\bTD m.:\eTD\bTD Jan Maklakiewicz (1899-1954~r.)\eTD\eTR
 \eTABLE
+
+
+\startsection[title={Zaśnij, Dziecino}] %{{{1
+% https://giszowiec.org/spiewnik/koledy/1601-zasnij-dziecino
+\author{Ryling, Franciszek}
+\composer{Uruski, Antoni}
+\ambitus{lilypond/45-Zaśnij_Dziecino}
+
+\startstanza
+Zaśnij, Dziecino, Święte Dziecię,
+Tyś nam pociechą na tym świecie.\stopstanza
+\startrefrain
+Zmruż oczęta swoje, Tyś serce moje,
+Modlitwa moja niech uśpi Cię.\stoprefrain
+
+\startstanza
+Wznieś rączkę swoją, błogosław nam,
+Całe swe życie dziś Tobie dam.\stopstanza
+
+\startstanza
+Anielskie chóry chwałę głoszą,
+Pasterze hojnie dary znoszą.\stopstanza
+
+\fillersmall
+\bTABLE
+    \bTR\bTD t.:\eTD\bTD Franciszek Ryling\eTD\eTR
+    \bTR\bTD m.:\eTD\bTD Antoni Uruski\eTD\eTR
+\eTABLE
+
 
 %}}}
 

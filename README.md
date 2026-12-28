@@ -1,6 +1,6 @@
 # Śpiewnik kolęd
 
-<img src="ilustr/rysunki/dzwonek.png" align="right"
+<img src="images/rysunki/dzwonek.png" align="right"
     alt="Dzwoneczek" title="Dzwoneczek" />
 
 *[EN] This is a songbook containing Christmas carols in Polish typeset in
